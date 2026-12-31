@@ -43,7 +43,7 @@ fn main() {
         assert!(Sfixnump(result));
 
         // Decode the fixnum into a Rust integer and print it.
-        println!("{}", Sfixnum_vaue(result));
+        println!("{}", Sfixnum_value(result));
 
         // Shut down Chez. Don't use its Scheme object handles after this call.
         Sscheme_deinit();

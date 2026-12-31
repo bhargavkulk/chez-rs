@@ -9,7 +9,7 @@ keywords = ["chez", "scheme", "ffi"]
 categories = ["external-ffi-bindings"]
 readme = "README.md"
 links = "chez"
-edition = "2021"
+edition = "2024"
 
 [lib]
 name = "chez_sys"
