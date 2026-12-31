@@ -9,7 +9,7 @@ fn fallback_clone_repository() {
         pkg_config::Config::new()
             .statik(true)
             .probe("uuid")
-            .inspect_err(|_x {
+            .inspect_err(|_| {
                 println!("cargo:warning=Static version of kernel library uuid must be installed");
             })
             .unwrap();

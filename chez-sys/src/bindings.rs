@@ -159,7 +159,11 @@ pub const Strue: ptr = 0xE as ptr;
 pub const Sfalse: ptr = 0x6 as ptr;
 #[inline(always)]
 pub const fn Sboolean(x: bool) -> ptr {
-    if x { Strue } else { Sfalse }
+    if x {
+        Strue
+    } else {
+        Sfalse
+    }
 }
 pub const Sbwp_object: ptr = 0x4E as ptr;
 pub const Seof_object: ptr = 0x36 as ptr;
@@ -269,11 +273,12 @@ unsafe extern "C" {
 }
 #[inline(always)]
 pub unsafe fn Sforeign_callable_entry_point(x: ptr) -> Option<unsafe extern "C" fn()> {
-    unsafe { inc_ptr(x, 65) }
+    let entry = x.cast::<u8>().wrapping_add(65);
+    Some(unsafe { std::mem::transmute::<*mut u8, unsafe extern "C" fn()>(entry) })
 }
 #[inline(always)]
 pub unsafe fn Sforeign_callable_code_object(x: unsafe extern "C" fn()) -> ptr {
-    ((x as uptr) - 65) as ptr
+    ((x as usize) - 65) as ptr
 }
 
 // Customization support
