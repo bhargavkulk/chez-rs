@@ -3,8 +3,13 @@ use std::path::PathBuf;
 use std::process::Command;
 
 fn fallback_clone_repository() {
-    let macos = env::var("TARGET").unwrap() == "aarch64-apple-darwin";
-    let machine = if macos { "arm64osx" } else { "a6le" };
+    let target = env::var("TARGET").unwrap();
+    let (machine, macos) = match target.as_str() {
+        "aarch64-apple-darwin" => ("arm64osx", true),
+        "x86_64-apple-darwin" => ("a6osx", true),
+        target if target.starts_with("x86_64-unknown-linux-") => ("a6le", false),
+        _ => panic!("unsupported Chez Scheme target: {target}"),
+    };
     if !macos {
         pkg_config::Config::new()
             .statik(true)
