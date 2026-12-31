@@ -1,0 +1,29 @@
+name: CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: chez-sys
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Rust
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt --component clippy
+          # Use Clippy's wrapper for every Cargo step so they share one Chez build directory.
+          echo "RUSTC_WORKSPACE_WRAPPER=$(rustup which --toolchain stable clippy-driver)" >> "$GITHUB_ENV"
+          echo "CLIPPY_ARGS=" >> "$GITHUB_ENV"
+      - name: Check formatting
+        run: cargo +stable fmt --check
+      - name: Check
+        run: cargo +stable check --all-targets
+      - name: Clippy
+        run: cargo +stable clippy --all-targets
+      - name: Test
+        run: cargo +stable test --all-targets

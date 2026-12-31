@@ -2,8 +2,6 @@ use std::env;
 use std::path::PathBuf;
 use std::process::Command;
 
-use pkg_config;
-
 fn fallback_clone_repository() {
     let macos = env::var("TARGET").unwrap() == "aarch64-apple-darwin";
     let machine = if macos { "arm64osx" } else { "a6le" };
@@ -11,9 +9,8 @@ fn fallback_clone_repository() {
         pkg_config::Config::new()
             .statik(true)
             .probe("uuid")
-            .map_err(|x| {
+            .inspect_err(|_x {
                 println!("cargo:warning=Static version of kernel library uuid must be installed");
-                x
             })
             .unwrap();
     }
