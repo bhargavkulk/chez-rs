@@ -1,7 +1,6 @@
-
+use std::env;
 use std::path::PathBuf;
 use std::process::Command;
-use std::env;
 
 use pkg_config;
 
@@ -9,11 +8,14 @@ fn fallback_clone_repository() {
     let macos = env::var("TARGET").unwrap() == "aarch64-apple-darwin";
     let machine = if macos { "arm64osx" } else { "a6le" };
     if !macos {
-        pkg_config::Config::new().statik(true).probe("uuid")
+        pkg_config::Config::new()
+            .statik(true)
+            .probe("uuid")
             .map_err(|x| {
                 println!("cargo:warning=Static version of kernel library uuid must be installed");
                 x
-            }).unwrap();
+            })
+            .unwrap();
     }
 
     let cargo_output = PathBuf::from(env::var("OUT_DIR").unwrap());
@@ -51,15 +53,24 @@ fn fallback_clone_repository() {
         .arg(&cargo_output)
         .status()
         .expect("Failed to copy boot files");
-    println!("cargo:rustc-env=PETITE_BOOT_PATH={}", cargo_output.join("petite.boot").display());
-    println!("cargo:rustc-env=SCHEME_BOOT_PATH={}", cargo_output.join("scheme.boot").display());
+    println!(
+        "cargo:rustc-env=PETITE_BOOT_PATH={}",
+        cargo_output.join("petite.boot").display()
+    );
+    println!(
+        "cargo:rustc-env=SCHEME_BOOT_PATH={}",
+        cargo_output.join("scheme.boot").display()
+    );
     println!("cargo:rustc-link-search={}", chez_kernel.display());
     println!("cargo:rustc-link-lib=static=kernel");
     println!("cargo:rustc-link-search={}", chez_lz4_lib.display());
     println!("cargo:rustc-link-lib=static=lz4");
     println!("cargo:rustc-link-search={}", chez_z_lib.display());
     println!("cargo:rustc-link-lib=static=z");
-    println!("cargo:rustc-link-lib={}", if macos { "iconv" } else { "uuid" });
+    println!(
+        "cargo:rustc-link-lib={}",
+        if macos { "iconv" } else { "uuid" }
+    );
     println!("cargo:include={}", chez_output.display());
 }
 
